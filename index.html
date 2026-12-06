@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
-<title>Стержень</title>
+<title>Corecan</title>
+<meta name="description" content="Домашняя программа для осанки: 4 тренировки в неделю, блок для стоп, тесты и прогресс.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Corecan">
+<meta property="og:title" content="Corecan — осанка за 12 недель">
+<meta property="og:description" content="Домашняя программа для осанки: 4 тренировки в неделю, блок для стоп, тесты и прогресс.">
+<meta property="og:url" content="https://straight-nine.vercel.app/">
+<meta property="og:image" content="https://straight-nine.vercel.app/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://straight-nine.vercel.app/cover.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,7 +273,7 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
         <a href="#today" data-tab="today">Сегодня</a>
         <a href="#course" data-tab="course">План</a>
       </nav>
-      <a class="logo" href="#today" aria-label="Стержень, на главную"><span class="mark"></span><b>Стержень</b></a>
+      <a class="logo" href="#today" aria-label="Corecan, на главную"><span class="mark"></span><b>Corecan</b></a>
       <div class="navr">
         <a href="#exam" data-tab="exam">Тесты</a>
         <button class="statbtn" id="statBtn" aria-label="Статистика"><i></i><span id="statTxt">0 из 48</span></button>
@@ -276,7 +287,7 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
       <canvas id="sceneCv" aria-hidden="true"></canvas>
       <div class="in htxt">
         <span class="eyebrow" id="topMeta">Осанка за 12 недель</span>
-        <h1 class="word" id="word" aria-label="Стержень"></h1>
+        <h1 class="word" id="word" aria-label="Corecan"></h1>
         <div class="sub"><b id="heroHead">Неделя 1 из 12</b><span id="phaseTag">Этап 1 из 4 · Пробуждение</span></div>
         <div class="hcta">
           <button class="btn primary" id="goFull"><span>Начать тренировку</span><span id="goMin">≈ 7 мин</span></button>
@@ -560,12 +571,12 @@ const PHASES=[
   prog:"Тест у стены даётся легче. Плечи чаще сами уходят назад."},
  {n:"Сила",sub:"нед. 7–9",list:[["chin_tuck",2,10],["prone_y",2,8],["bird_dog",2,6],["plank",2,20],["bridge",3,10],["doorway",2,30],["hip_flexor",2,30]],
   prog:"Спина дольше держит ровное положение без напоминаний."},
- {n:"Стержень",sub:"нед. 10–12",list:[["towel",1,60],["chin_tuck",2,10],["w_raise",3,10],["prone_y",3,10],["dead_bug",3,8],["plank",3,30],["hip_flexor",2,40],["doorway",2,40]],
+ {n:"Ядро",sub:"нед. 10–12",list:[["towel",1,60],["chin_tuck",2,10],["w_raise",3,10],["prone_y",3,10],["dead_bug",3,8],["plank",3,30],["hip_flexor",2,40],["doorway",2,40]],
   prog:"Ровная осанка становится положением по умолчанию, как у спортсменов."}
 ];
 const MINI=[["chin_tuck",1,8],["doorway",1,30],["cat_cow",1,6]];
 const TOTAL=48, PER_WEEK=4, CHECKPOINTS=[16,32,48];
-const WORD="СТЕРЖЕНЬ".split("");
+const WORD="CORECAN".split("");
 const ACC=["--violet","--pink","--coral","--sun","--lime","--sky","--violet","--pink"];
 const NOTES=[
  "Осанка меняется от регулярности, а не от героизма. Сегодняшний вклад засчитан.",
