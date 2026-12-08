@@ -261,6 +261,64 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
   .stage{aspect-ratio:4/3}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* ---- photo check ---- */
+.ph-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.ph-cmp{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(170deg,#2a39d2,#18228e);aspect-ratio:3/4;max-height:640px;width:100%;box-shadow:0 30px 60px -30px rgba(5,8,50,.9),inset 0 1px 0 rgba(255,255,255,.18);touch-action:pan-y}
+.ph-cmp canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph-cmp .lbl{position:absolute;top:14px;padding:5px 10px;border-radius:30px;background:rgba(8,10,50,.55);font:700 12px/1 var(--f-body);color:var(--foam)}
+.ph-cmp .lbl.l{left:14px}.ph-cmp .lbl.r{right:14px}
+.ph-cmp .hd{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;display:grid;place-items:center}
+.ph-cmp .hd::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--foam)}
+.ph-cmp .hd i{position:relative;width:38px;height:38px;border-radius:50%;background:var(--foam);color:var(--deep);display:grid;place-items:center;font:800 14px/1 var(--f-body);font-style:normal}
+.ph-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:28px;color:var(--mist)}
+.ph-empty b{display:block;color:var(--foam);font:700 20px/1.3 var(--f-display);margin-bottom:8px}
+.ph-side{display:flex;flex-direction:column;gap:18px}
+.ph-num b{display:block;font:700 clamp(44px,6vw,72px)/1 var(--f-display);color:var(--cream)}
+.ph-num span{color:var(--mist);font-size:15px}
+.ph-num em{display:block;font-style:normal;font-weight:800;margin-top:8px}
+.ph-sp{width:100%;height:90px}
+.ph-up{cursor:pointer;align-self:flex-start}
+.ph-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}
+.ph-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:var(--glass)}
+.ph-list li span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-list button{background:none;border:0;color:var(--dim);font-size:13px;cursor:pointer;padding:6px}
+.ph-note{margin:0;font-size:13px;color:var(--dim)}
+.ph-ed{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#0b1050;touch-action:none}
+.ph-ed{display:grid;place-items:center}
+.ph-ed canvas{display:block;max-width:100%;max-height:min(58vh,640px);width:auto;height:auto;cursor:crosshair}
+.sheet .btn:disabled{opacity:.45;cursor:not-allowed}
+.ph-step{font-weight:800;color:var(--cream);margin:0}
+@media (max-width:760px){.ph-grid{grid-template-columns:1fr}.ph-cmp{aspect-ratio:4/5}}
+/* ---- focus timer ---- */
+.focus{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin-top:34px;padding:24px;border-radius:22px;background:linear-gradient(170deg,#3343e0,#2230b4 55%,#1b2797);box-shadow:0 30px 60px -30px rgba(5,8,50,.9),inset 0 1px 0 rgba(255,255,255,.18)}
+.fring{position:relative;width:168px;height:168px}
+.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fring circle{fill:none;stroke-width:9}
+.fring .bg{stroke:rgba(255,255,255,.14)}
+.fring .fg{stroke:var(--cyan);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.fring .ft{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.fring .ft b{font:700 34px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.fring .ft span{font-size:13px;color:var(--mist);margin-top:6px}
+.fc h3{font-size:clamp(20px,2.2vw,26px);margin:0 0 8px}
+.fc p{margin:0 0 14px;color:var(--mist);max-width:52ch}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fchips button{min-height:44px;padding:0 16px;border-radius:30px;border:1.5px solid var(--line);background:var(--glass);color:var(--foam);font-weight:700;cursor:pointer}
+.fchips button[aria-pressed=true]{border-color:var(--cyan);background:rgba(98,240,255,.14)}
+.fbtns{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.fsnd{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mist)}
+.fsnd input{width:18px;height:18px;accent-color:var(--coral)}
+.fpill{position:fixed;z-index:45;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:30px;background:#0d1258;border:1px solid var(--line);color:var(--foam);font:700 14px/1 var(--f-body);font-variant-numeric:tabular-nums;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.fpill i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.brk{position:fixed;inset:0;z-index:70;background:linear-gradient(175deg,#2636d0,#18228e 55%,#0d1258);display:grid;place-items:center;padding:24px;text-align:center}
+.brk .bx{max-width:520px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.brk h2{font-size:clamp(28px,6vw,48px);line-height:1.1;margin:0}
+.brk .bs{font:700 clamp(20px,4vw,26px)/1.3 var(--f-display);color:var(--cream);margin:0;min-height:2.6em}
+.brk .bn{font:700 96px/1 var(--f-display);color:var(--cyan);font-variant-numeric:tabular-nums}
+.brk .bar{width:min(320px,80vw);height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.brk .bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .25s linear}
+.brk .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+@media (max-width:760px){.focus{grid-template-columns:1fr;justify-items:center;text-align:center}.fchips,.fbtns{justify-content:center}.fsnd{justify-content:center}.fc p{margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -354,6 +412,20 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
       <div class="sumline mono"><span>Плюс в течение дня: ходи босиком дома, по траве или песку</span></div>
     </section>
 
+
+    <section class="in" id="photo">
+      <div class="ttl"><h2>Фото-контроль</h2><span class="mono mute">раз в неделю · 1 минута</span><p>Сфотографируйся сбоку в полный рост, стоя как обычно, не выпрямляясь специально. Отметь ухо и косточку на щиколотке — посчитаем, насколько голова ушла вперёд от линии отвеса, и покажем «было — стало».</p></div>
+      <div class="ph-grid">
+        <div class="ph-cmp" id="phCmp"><div class="ph-empty" id="phEmpty"><div><b>Пока нет фото</b>Первое фото станет точкой «было». Через несколько недель сравним его с новым.</div></div></div>
+        <div class="ph-side">
+          <div class="ph-num"><b id="phAng">—</b><span>наклон головы вперёд от линии отвеса</span><em id="phVerdict"></em></div>
+          <svg class="ph-sp" id="phSp" aria-hidden="true"></svg>
+          <label class="btn primary ph-up"><input type="file" accept="image/*" id="phFile" hidden><span>Добавить фото</span><span>сбоку</span></label>
+          <ul class="ph-list" id="phList"></ul>
+          <p class="ph-note">Фото хранятся только в этом браузере и никуда не отправляются. Сами цифры сохраняются в прогрессе.</p>
+        </div>
+      </div>
+    </section>
     <section class="in" id="pauses">
       <div class="ttl"><h2>Перерывы за ноутбуком</h2><span class="mono mute">между делами · 30 секунд</span></div>
       <div class="split">
@@ -363,6 +435,17 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
           <button class="btn ghost" id="addPause"><span>+ Пауза сделана</span></button>
         </div>
       </div>
+      <div class="focus" id="focus">
+        <div class="fring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fArc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="ft"><b id="fTime">45:00</b><span id="fState">готов</span></div></div>
+        <div class="fc">
+          <h3>Учёба с осанкой</h3>
+          <p>Включи таймер, когда садишься за ноутбук. Когда время выйдет, страница позовёт на паузу в 30 секунд, проведёт по шагам и сама её засчитает.</p>
+          <div class="fchips" id="fLen" role="group" aria-label="Длительность"><button type="button" data-m="25">25 мин</button><button type="button" data-m="45">45 мин</button><button type="button" data-m="60">60 мин</button></div>
+          <div class="fbtns"><button class="btn primary" id="fGo" type="button"><span>Начать учёбу</span><span id="fGoMin">45 мин</span></button><button class="btn link" id="fStop" type="button" hidden>Остановить</button></div>
+          <label class="fsnd"><input type="checkbox" id="fSnd" checked>звуковой сигнал в конце</label>
+        </div>
+      </div>
+
     </section>
     <div class="end"></div>
   </main>
@@ -1241,6 +1324,140 @@ document.querySelectorAll("[data-tilt]").forEach(c=>{if(RM)return;
   c.addEventListener("pointerleave",()=>{c.style.setProperty("--ry","0deg");c.style.setProperty("--rx","0deg")})});
 route();render();if(!VIEWS.includes((location.hash||"#today").slice(1)))goHash();navState();
 </script>
+<script>
+{
+/* ================= focus timer: study blocks that end in a posture pause ================= */
+const FK="corecan-focus",ring=327;
+let F={m:45,end:0,snd:true},ft=null,actx=null;
+try{Object.assign(F,JSON.parse(localStorage.getItem(FK)||"{}"))}catch(e){}
+const fsave=()=>{try{localStorage.setItem(FK,JSON.stringify(F))}catch(e){}};
+const pill=document.createElement("a");pill.className="fpill";pill.href="#pauses";pill.hidden=true;pill.innerHTML='<i></i><span id="fPillT"></span>';document.body.appendChild(pill);
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+function fdraw(){
+  const left=F.end?Math.max(0,(F.end-Date.now())/1000):F.m*60,run=!!F.end;
+  $("fTime").textContent=mmss(Math.ceil(left));$("fState").textContent=run?"учёба":"готов";
+  $("fArc").setAttribute("stroke-dashoffset",String(ring*(1-left/(F.m*60))));
+  document.querySelectorAll("#fLen button").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.m===F.m));b.disabled=run});
+  $("fGo").hidden=run;$("fStop").hidden=!run;$("fGoMin").textContent=F.m+" мин";$("fSnd").checked=F.snd;
+  pill.hidden=!run;if(run)$("fPillT").textContent=mmss(Math.ceil(left));
+  if(run&&left<=0){F.end=0;fsave();clearInterval(ft);ft=null;fdraw();beep();openBreak()}
+}
+function beep(){if(!F.snd||!actx)return;try{const t=actx.currentTime;[0,.28,.56].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?880:660;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.24);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.26)})}catch(e){}}
+function fstart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}F.end=Date.now()+F.m*60000;fsave();clearInterval(ft);ft=setInterval(fdraw,1000);fdraw()}
+$("fLen").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||F.end)return;F.m=+b.dataset.m;fsave();fdraw()});
+$("fGo").onclick=fstart;
+$("fStop").onclick=()=>{F.end=0;fsave();clearInterval(ft);ft=null;fdraw()};
+$("fSnd").onchange=e=>{F.snd=e.target.checked;fsave()};
+// resume a running block after reload; if it ran out while away, offer the pause once
+if(F.end){if(F.end>Date.now()){ft=setInterval(fdraw,1000)}else{const late=Date.now()-F.end;F.end=0;fsave();if(late<20*60000)setTimeout(openBreak,600)}}
+fdraw();
+
+/* the 30-second guided pause */
+const STEPS=[["Подбородок назад","5 раз: голова уходит назад, взгляд прямо, будто делаешь двойной подбородок"],["Сведи лопатки","5 раз: лопатки вниз и друг к другу, плечи не поднимай"],["Встань и потянись","макушкой к потолку, плечи вниз, глубокий вдох"]];
+let bt=null;
+function openBreak(){
+  if(document.querySelector(".brk"))return;
+  const o=document.createElement("div");o.className="brk";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  o.innerHTML=`<div class="bx"><span class="mono mute">время выпрямиться</span><h2>Пауза для осанки</h2><p class="bs" id="bS"></p><div class="bn" id="bN">10</div><div class="bar"><i id="bB"></i></div><div class="row"><button class="btn primary" id="bGo" type="button"><span>Начать паузу</span><span>30 с</span></button><button class="btn link" id="bSkip" type="button">Пропустить</button></div></div>`;
+  document.body.appendChild(o);
+  const close=()=>{clearInterval(bt);bt=null;o.remove()};
+  o.querySelector("#bSkip").onclick=close;
+  o.querySelector("#bS").textContent="30 секунд, три движения. Мышцы вспомнят, как держать спину.";
+  o.querySelector("#bGo").onclick=()=>{
+    const row=o.querySelector(".row");row.hidden=true;const t0=Date.now();
+    const tick=()=>{const s=(Date.now()-t0)/1000,k=Math.min(2,Math.floor(s/10));
+      o.querySelector("#bS").innerHTML=`<b>${STEPS[k][0]}</b><br><span style="font:500 16px/1.4 var(--f-body);color:var(--mist)">${STEPS[k][1]}</span>`;
+      o.querySelector("#bN").textContent=String(Math.max(0,Math.ceil(10-(s-k*10))));o.querySelector("#bB").style.width=Math.min(100,s/30*100)+"%";
+      if(s>=30){clearInterval(bt);bt=null;const d=today();if(S.pause.d!==d)S.pause={d,n:0};S.pause.n++;save();render();
+        o.querySelector("#bS").innerHTML="Пауза засчитана";o.querySelector("#bN").textContent="✓";
+        row.hidden=false;row.innerHTML=`<button class="btn primary" id="bAgain" type="button"><span>Ещё блок учёбы</span><span>${F.m} мин</span></button><button class="btn link" id="bDone" type="button">Готово</button>`;
+        row.querySelector("#bAgain").onclick=()=>{close();fstart()};row.querySelector("#bDone").onclick=close}};
+    tick();bt=setInterval(tick,250)};
+  o.querySelector("#bGo").focus();
+}
+
+/* ================= photo check: plumb line from the ankle, angle to the ear ================= */
+const PHL=()=>Array.isArray(S.ph)?S.ph:(S.ph=[]);
+let idb=null;
+const openDB=()=>new Promise(res=>{try{const r=indexedDB.open("corecan",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(mode,fn)=>new Promise(res=>{if(!idb)return res(null);try{const t=idb.transaction("photos",mode),st=t.objectStore("photos");const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}});
+let PH=[];               // entries with images on this device
+const imgs=new Map();    // id -> HTMLImageElement
+const loadImg=b=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(b)});
+const verdict=a=>a==null?"":a<3?"Голова почти над линией — так и держать":a<6?"Голова немного впереди линии":"Голова заметно впереди — главное, что мы исправляем";
+const fmtD=d=>{const[y,m,dd]=d.split("-");return`${+dd} ${["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][+m-1]}`};
+async function phLoad(){idb=await openDB();PH=(await tx("readonly",st=>st.getAll()))||[];PH.sort((a,b)=>a.t-b.t);
+  for(const p of PH)if(!imgs.has(p.id)){const i=await loadImg(p.blob);if(i)imgs.set(p.id,i)}phDraw()}
+let cut=.5;
+function phDraw(){
+  const vals=PHL().slice().sort((a,b)=>a.t-b.t);
+  const last=vals[vals.length-1];
+  $("phAng").textContent=last?last.a.toFixed(1).replace(".",",")+"°":"—";$("phVerdict").textContent=verdict(last&&last.a);
+  if(vals.length>1){const d=vals[vals.length-1].a-vals[0].a;$("phVerdict").textContent+=` · ${d<=0?"на "+Math.abs(d).toFixed(1).replace(".",",")+"° лучше, чем в начале":"на "+d.toFixed(1).replace(".",",")+"° хуже, чем в начале"}`}
+  // sparkline
+  const sp=$("phSp"),W=sp.clientWidth||300,H=90;
+  if(vals.length>1){const mx=Math.max(8,...vals.map(v=>v.a)),X=i=>14+i*(W-28)/(vals.length-1),Y=a=>10+(1-a/mx)*(H-30);
+    sp.innerHTML=`<line x1="14" x2="${W-14}" y1="${Y(3)}" y2="${Y(3)}" stroke="rgba(98,240,255,.35)" stroke-dasharray="4 5"/><text x="${W-14}" y="${Y(3)-6}" text-anchor="end" fill="#8d98e6" font-size="12">цель &lt; 3°</text><polyline fill="none" stroke="#ff5a6e" stroke-width="3" stroke-linejoin="round" points="${vals.map((v,i)=>X(i)+","+Y(v.a)).join(" ")}"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v.a)}" r="4" fill="#ffe4c8"/>`).join("")}`}
+  else sp.innerHTML="";
+  $("phList").innerHTML=vals.slice().reverse().map(v=>`<li><span>${fmtD(v.d)}</span><span><b>${v.a.toFixed(1).replace(".",",")}°</b></span><button type="button" data-del="${v.id}" aria-label="Удалить запись от ${fmtD(v.d)}">удалить</button></li>`).join("");
+  // before / after
+  const box=$("phCmp"),have=PH.filter(p=>imgs.has(p.id));
+  box.querySelectorAll("canvas,.lbl,.hd").forEach(e=>e.remove());$("phEmpty").hidden=have.length>0;
+  if(!have.length)return;
+  const A=have[0],Bp=have[have.length-1],two=have.length>1;
+  const cv=document.createElement("canvas");box.appendChild(cv);
+  const r=box.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const c=cv.getContext("2d"),Wc=cv.width,Hc=cv.height;
+  // scale so that ankle→ear spans 70% of the height and the ankle sits at the same spot in both photos
+  const place=p=>{const im=imgs.get(p.id),ex=p.ear[0]*im.width,ey=p.ear[1]*im.height,ax=p.ank[0]*im.width,ay=p.ank[1]*im.height,k=Hc*.7/Math.max(20,ay-ey);return{im,k,ox:Wc*.5-ax*k,oy:Hc*.86-ay*k,ex,ey,ax,ay}};
+  const draw=(p,clipL,clipR)=>{const q=place(p);c.save();c.beginPath();c.rect(clipL,0,clipR-clipL,Hc);c.clip();c.drawImage(q.im,q.ox,q.oy,q.im.width*q.k,q.im.height*q.k);
+    const X=x=>q.ox+x*q.k,Y=y=>q.oy+y*q.k;c.setLineDash([8*dpr,8*dpr]);c.strokeStyle="rgba(98,240,255,.95)";c.lineWidth=2*dpr;c.beginPath();c.moveTo(X(q.ax),Y(q.ay));c.lineTo(X(q.ax),Y(q.ey)-30*dpr);c.stroke();c.setLineDash([]);
+    c.strokeStyle="#ff5a6e";c.lineWidth=3*dpr;c.beginPath();c.moveTo(X(q.ax),Y(q.ay));c.lineTo(X(q.ex),Y(q.ey));c.stroke();
+    [[q.ex,q.ey],[q.ax,q.ay]].forEach(([x,y])=>{c.fillStyle="#ffe4c8";c.beginPath();c.arc(X(x),Y(y),6*dpr,0,7);c.fill()});c.restore()};
+  const paint=()=>{c.fillStyle="#18228e";c.fillRect(0,0,Wc,Hc);if(two){draw(A,0,Wc*cut);draw(Bp,Wc*cut,Wc)}else draw(A,0,Wc)};
+  paint();
+  const lab=(t,cl)=>{const e=document.createElement("span");e.className="lbl "+cl;e.textContent=t;box.appendChild(e)};
+  if(!two){lab(fmtD(A.d)+" · было","l");return}
+  lab(fmtD(A.d)+" · было","l");lab(fmtD(Bp.d)+" · стало","r");
+  const hd=document.createElement("div");hd.className="hd";hd.innerHTML="<i>⇆</i>";hd.style.left=cut*100+"%";hd.tabIndex=0;hd.setAttribute("role","slider");hd.setAttribute("aria-label","Сравнить было и стало");box.appendChild(hd);
+  const mv=x=>{cut=Math.min(.95,Math.max(.05,(x-r.left)/r.width));hd.style.left=cut*100+"%";paint()};
+  hd.onpointerdown=e=>{hd.setPointerCapture(e.pointerId);const m=ev=>mv(ev.clientX),u=()=>{hd.removeEventListener("pointermove",m);hd.removeEventListener("pointerup",u)};hd.addEventListener("pointermove",m);hd.addEventListener("pointerup",u)};
+  hd.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){cut=Math.min(.95,Math.max(.05,cut+(e.key==="ArrowLeft"?-.05:.05)));hd.style.left=cut*100+"%";paint();e.preventDefault()}};
+}
+$("phList").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="точно?";setTimeout(()=>{b.dataset.sure="";b.textContent="удалить"},2500);return}
+  S.ph=PHL().filter(v=>v.id!==id);save();await tx("readwrite",st=>st.delete(id));PH=PH.filter(p=>p.id!==id);imgs.delete(id);phDraw()});
+$("phFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  const im=await loadImg(f);if(!im)return;const mx=1100,k=Math.min(1,mx/Math.max(im.width,im.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.84));const small=await loadImg(blob);if(blob&&small)edit(blob,small)});
+function edit(blob,im){
+  const sh=document.createElement("div");sh.className="sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
+  sh.innerHTML=`<div class="card2"><h3 style="margin:0">Отметь две точки</h3><p class="ph-step" id="edS">1. Нажми на ухо (на козелок, хрящик у входа в ухо)</p><div class="ph-ed"><canvas id="edC"></canvas></div><p class="ph-note" id="edR"></p><div class="row" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" id="edOk" type="button" disabled><span>Сохранить</span><span id="edA">—</span></button><button class="btn link" id="edRe" type="button">Заново</button><button class="btn link" id="edX" type="button">Отмена</button></div></div>`;
+  document.body.appendChild(sh);
+  const cv=sh.querySelector("#edC"),c=cv.getContext("2d");cv.width=im.width;cv.height=im.height;
+  let pts=[];
+  const ang=()=>{const[e,a]=pts;return Math.abs(Math.atan2((e[0]-a[0])*im.width,(a[1]-e[1])*im.height))*180/Math.PI};
+  const draw=()=>{c.drawImage(im,0,0);const L=Math.max(2,im.width/260);
+    if(pts.length===2){const[e,a]=pts;c.setLineDash([L*4,L*4]);c.strokeStyle="#62f0ff";c.lineWidth=L;c.beginPath();c.moveTo(a[0]*im.width,a[1]*im.height);c.lineTo(a[0]*im.width,e[1]*im.height-L*20);c.stroke();c.setLineDash([]);
+      c.strokeStyle="#ff5a6e";c.lineWidth=L*1.5;c.beginPath();c.moveTo(a[0]*im.width,a[1]*im.height);c.lineTo(e[0]*im.width,e[1]*im.height);c.stroke()}
+    pts.forEach(p=>{c.fillStyle="#ffe4c8";c.strokeStyle="#0b1050";c.lineWidth=L;c.beginPath();c.arc(p[0]*im.width,p[1]*im.height,L*4,0,7);c.fill();c.stroke()});
+    sh.querySelector("#edS").textContent=pts.length===0?"1. Нажми на ухо (на козелок, хрящик у входа в ухо)":pts.length===1?"2. Нажми на косточку на щиколотке":"Готово. Пунктир — линия отвеса, красная — от щиколотки до уха.";
+    const ok=pts.length===2&&pts[1][1]>pts[0][1];sh.querySelector("#edOk").disabled=!ok;sh.querySelector("#edA").textContent=ok?ang().toFixed(1).replace(".",",")+"°":"—";
+    sh.querySelector("#edR").textContent=pts.length===2&&!ok?"Щиколотка должна быть ниже уха — нажми «Заново».":""};
+  draw();
+  cv.addEventListener("click",e=>{if(pts.length>=2)return;const r=cv.getBoundingClientRect();pts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);draw()});
+  const close=()=>sh.remove();
+  sh.querySelector("#edRe").onclick=()=>{pts=[];draw()};sh.querySelector("#edX").onclick=close;
+  sh.onkeydown=e=>{if(e.key==="Escape")close()};
+  sh.querySelector("#edOk").onclick=async()=>{const id="p"+Date.now().toString(36),a=+ang().toFixed(1),d=today(),t=Date.now();
+    PHL().push({id,d,t,a});save();const rec={id,d,t,a,blob,ear:pts[0],ank:pts[1]};await tx("readwrite",st=>st.put(rec));PH.push(rec);imgs.set(id,im);close();phDraw()};
+}
+addEventListener("resize",()=>{clearTimeout(window.__phr);window.__phr=setTimeout(phDraw,200)});
+phLoad();
+}
+</script>
+
 
 
 </body>
