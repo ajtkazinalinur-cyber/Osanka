@@ -986,7 +986,9 @@ function rig(p,opt={}){
   const G3={};const groups=[];const grp=(key,z,items)=>{groups.push({key,z,items});return items};
   // torso: shorts and tee as lofts along the curved spine
   const torsoLoft=(t0,t1,fl,n=10)=>{const R=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,{q,d}=Q(t),c=P3(q),u=V3.mul([d[1],-d[0],0],F);
-    const bk=tprof(t,1)+fl,fr=tprof(t,2)+fl;R.push(ringE(c,u,[0,0,1],(bk+fr)/2,torsoW(t)+fl,(bk-fr)/2,16))}return R};
+    const br=1+(opt.breath||0)*.035*smooth(.45,.85,t)*(1-smooth(.95,1.06,t)),bk=(tprof(t,1)+fl)*br,fr=(tprof(t,2)+fl)*br;R.push(ringE(c,u,[0,0,1],(bk+fr)/2,(torsoW(t)+fl)*br,(bk-fr)/2,16))}return R};
+  const seamRing=(t,fl,k)=>{const {q,d}=Q(t),c=P3(q),u=V3.mul([d[1],-d[0],0],F),bk=tprof(t,1)+fl,fr=tprof(t,2)+fl;const r=ringE(c,u,[0,0,1],(bk+fr)/2*k,(torsoW(t)+fl)*k,(bk-fr)/2*k,28);r.c=c;return r};
+  const surf=(t,ang,fl=.35)=>{const {q,d}=Q(t),c=P3(q),u=V3.mul([d[1],-d[0],0],F),bk=tprof(t,1)+fl,fr=tprof(t,2)+fl,A=ang*Math.PI/180;return V3.add(c,V3.add(V3.mul(u,(bk-fr)/2+(bk+fr)/2*Math.cos(A)),[0,0,(torsoW(t)+fl)*Math.sin(A)]))};
   const shortsT={rings:torsoLoft(-.14,.32,.15,6),pal:"shorts",name:"shorts",cloth:1}, teeT={rings:torsoLoft(.22,1.06,.3,10),pal:"tee",name:"tee",cloth:1};
   grp("torso",0,[shortsT,teeT]);
   // legs
@@ -1011,12 +1013,16 @@ function rig(p,opt={}){
     const fore={rings:tube(E3,W3,PROF.faF,PROF.faB,F,.9),pal:near?"skin":"skinFar",name:"fore"};
     const h3=P3(dir(a[1])),u3=V3.mul([h3[1],-h3[0],0],F),R=[];
     [[-.8,1.8,1.25],[1,2.7,1.4],[3.5,3.1,1.5],[6,3.0,1.45],[8.2,2.5,1.25],[9.6,1.5,.95]].forEach(([t,ru,rv])=>R.push(ringE(V3.add(W3,V3.mul(h3,t)),u3,[0,0,1],ru,rv,0,12)));
-    const hand={rings:R,pal:near?"skin":"skinFar",name:"hand"};
+    const hand={rings:R,pal:near?"skin":"skinFar",name:"hand",lod:"lo"};
+    const RP=[];[[-.8,1.8,1.25],[1,2.7,1.4],[3.5,3.1,1.5],[5.4,2.95,1.4],[6.3,2.5,1.2]].forEach(([t,ru,rv])=>RP.push(ringE(V3.add(W3,V3.mul(h3,t)),u3,[0,0,1],ru,rv,0,12)));
+    const palm={rings:RP,pal:near?"skin":"skinFar",name:"hand",lod:"hi"},med=[0,0,z>0?-1:1],fingers=[];
+    [[1.95,5.2],[.65,5.8],[-.65,5.5],[-1.95,4.4]].forEach(([o,l],i)=>{const B=V3.add(V3.add(W3,V3.mul(h3,5.7)),V3.mul(u3,o)),K=V3.add(B,V3.mul(h3,l*.55)),d2=V3.nrm(V3.add(V3.mul(h3,.9),V3.mul(med,.32))),T=V3.add(K,V3.mul(d2,l*.5));
+      fingers.push({rings:tube(B,K,[.98,.92],[.98,.92],1,1,0,0,1,2,false,true),pal:near?"skin":"skinFar",name:"finger",lod:"hi"},{rings:tube(K,T,[.9,.78],[.9,.78],1,1,0,0,1,2,true,true),pal:near?"skin":"skinFar",name:"finger",lod:"hi"})});
     const tb=V3.add(V3.add(W3,V3.mul(h3,2)),V3.mul(u3,2.1)),td=V3.nrm(V3.add(V3.mul(h3,.65),V3.mul(u3,.75)));
     const thumb={rings:tube(tb,V3.add(tb,V3.mul(td,5.4)),[1.3,1.05],[1.3,1.05],1,1,0,0,1,3),pal:near?"skin":"skinFar",name:"thumb"};
     const delt={rings:ellipsoid(V3.add(S3,P3(ml(Tn,1.4))),P3(Tn),P3(back),[0,0,1],5.4,5.8,5.6,7,14),pal:near?"tee":"teeFar",name:"delt",ball:1};
     const sleeve={rings:tube(S3,E3,PROF.uaF,PROF.uaB,F,.95,.7,-.06,.4,3,true,false),pal:near?"tee":"teeFar",name:"sleeve",cloth:1};
-    return{items:[upper,fore,hand,thumb,delt,sleeve],upper,el:E3}};
+    return{items:[upper,fore,hand,palm,...fingers,thumb,delt,sleeve],upper,el:E3,cast:[upper,fore,delt,sleeve]}};
   const A1=arm(p.a1,13.6,true),A2=arm(p.a2,-13.6,false);
   grp("farArm",-13.6,A2.items);grp("nearArm",13.6,A1.items);
   // neck and head
@@ -1040,18 +1046,20 @@ function rig(p,opt={}){
   const decals={glute:{rings:dec(.08,6,5,7.5),clip:shortsT},chest:{rings:dec(.8,-6,5,7),clip:teeT},upback:{rings:dec(.78,6,4,8),clip:teeT},core:{rings:dec(.44,-5,2,8.5),clip:teeT}};
   const targets={neck,a1u:A1.upper,l1t:L1.thigh,l2t:L2.thigh,l1s:L1.shin,torso:teeT};
   // face features: points on the head surface with their normals
-  const face=[];[-1,1].forEach(s=>face.push({k:"eye",p:Hd(.8,.12,.42*s),n:headN(.8,.12,.42*s),b:[Hd(.72,.33,.24*s),Hd(.86,.31,.58*s)]}));
+  const face=[];[-1,1].forEach(s=>face.push({k:"eye",p:Hd(.8,.12,.42*s),n:headN(.8,.12,.42*s),f2:Hd(.9,.12,.42*s),b:[Hd(.72,.35,.22*s),Hd(.84,.33,.6*s)]}));
   face.push({k:"mouth",p:Hd(.92,-.47,0),n:headN(.92,-.47,0),a:Hd(.9,-.47,-.2),b:Hd(.9,-.47,.2)});
   [-1,1].forEach(sg=>face.push({k:"cheek",p:Hd(.66,-.22,.6*sg),n:headN(.66,-.22,.6*sg)}));
   const onS=(x,y,z,k)=>{const l=Math.hypot(x,y,z);return Hd(x/l,y/l,z/l,k)};
   [-.62,-.3,0,.3,.62].forEach(z=>{const pts=[[-.7,.62],[-.2,.98],[.35,.92],[.78,.55]].map(([x,y])=>onS(x,y,z,1.06));face.push({k:"strand",p:pts[1].slice(),n:headN(-.1,.8,z),pts})});
+  const seams=[{ring:seamRing(.235,.3,1),col:"rgba(94,10,61,.75)",w:.8,after:"torso"},{ring:seamRing(1.0,.3,.72),col:"rgba(94,10,61,.85)",w:1.1,after:"neck"}];
+  const folds=[[[.64,122],[.52,136],[.42,124]],[[.47,150],[.37,162],[.3,148]],[[.6,52],[.5,40],[.4,54]]].map(f=>f.map(([t,a])=>surf(t,a)));
   // props
   const props=[];
   if(opt.prop==="towel"){const tx=lerp(hip[0],sh[0],.7),R=[];[-16,-13,13,16].forEach((z,i)=>R.push(ringE([tx,G-5.6,z],[1,0,0],[0,1,0],i%3?5.6:4.4,i%3?5.6:4.4,0,16)));props.push({key:"towel",z:-.5,items:[{rings:R,pal:"towel",name:"towel"}],floor:true})}
   if(opt.prop==="pillow"){const kn=L1.kn;props.push({key:"pillow",z:8.4,items:[{rings:ellipsoid([kn[0]-3,G-3.4,8.6],[1,0,0],[0,1,0],[0,0,1],12,3.4,8,7,14),pal:"towel",name:"pillow",ball:1}],floor:true})}
   if(opt.prop==="door"){const ex=A1.el[0]-4.5,box=[];[G-176,G].forEach(y=>box.push(Object.assign([[ex-3,y,10],[ex+3,y,10],[ex+3,y,16],[ex-3,y,16]],{c:[ex,y,13],r:4})));props.push({key:"door",z:13.4,items:[{rings:box,pal:"prop",name:"door"}],floor:true})}
   const all=[];groups.forEach(g=>g.items.forEach(it=>all.push(it)));
-  return{groups,props,decals,targets,face,head,all,
+  return{groups,props,decals,targets,face,head,all,seams,folds,arms:[A1,A2],neckL:neck,jaw,
     land:{ear:P3(Hd(-.1,-.06,0)),sh:P3(armRoot),hip:P3(hip),ankle:V3.mul(V3.add(L1.an,L2.an),.5)},
     hands:[A1,A2],earX:Hd(-.1,-.06,0)[0],ankleX:(L1.an[0]+L2.an[0])/2};
 }
@@ -1063,7 +1071,7 @@ function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=
   for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
 function polys(ctx,list){ctx.beginPath();list.forEach(p=>{if(!p.length)return;ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath()})}
 function project(L,pr){const R=L.rings.map(r=>{const q=r.map(pr);q.c=pr(r.c||r[0]);return q});const sil=[];for(let i=0;i<R.length-1;i++)sil.push(hull(R[i].concat(R[i+1])));L.P=R;L.sil=sil;
-  let rr=0;R.forEach(q=>q.forEach(pt=>{rr=Math.max(rr,Math.hypot(pt[0]-q.c[0],pt[1]-q.c[1]))}));L.R=rr;
+  let rr=0;R.forEach(q=>{let r1=0;q.forEach(pt=>{r1=Math.max(r1,Math.hypot(pt[0]-q.c[0],pt[1]-q.c[1]))});q.rr=r1;rr=Math.max(rr,r1)});L.R=rr;
   let dz=0;R.forEach(q=>dz+=q.c[2]);L.depth=dz/R.length}
 function paintLoft(ctx,L,s,outline=true){
   const pal=PAL3[L.pal],R=L.P,c0=R[Math.min(2,R.length-1)].c,c1=R[Math.max(0,R.length-3)].c;
@@ -1072,11 +1080,15 @@ function paintLoft(ctx,L,s,outline=true){
   let g;
   if(L.ball){const cx=mx+LS[0]*Rr*.38,cy=my+LS[1]*Rr*.38;g=ctx.createRadialGradient(cx,cy,Rr*.05,mx,my,Rr*1.12);
     g.addColorStop(0,pal.hi);g.addColorStop(.3,pal.lit);g.addColorStop(.62,pal.base);g.addColorStop(.84,pal.sh);g.addColorStop(.95,pal.dk);g.addColorStop(1,pal.rim)}
-  else{let a=[c1[0]-c0[0],c1[1]-c0[1]];const la=Math.hypot(a[0],a[1]);a=la<1e-3?[0,1]:[a[0]/la,a[1]/la];let n=[-a[1],a[0]];if(n[0]*LS[0]+n[1]*LS[1]<0)n=[-n[0],-n[1]];
-    g=ctx.createLinearGradient(mx-n[0]*Rr,my-n[1]*Rr,mx+n[0]*Rr,my+n[1]*Rr);
-    g.addColorStop(0,pal.rim);g.addColorStop(.08,pal.dk);g.addColorStop(.3,pal.sh);g.addColorStop(.58,pal.base);g.addColorStop(.83,pal.lit);g.addColorStop(1,pal.hi);
-    L._n=n}
-  ctx.fillStyle=g;polys(ctx,L.sil);ctx.fill();
+  else{let a=[c1[0]-c0[0],c1[1]-c0[1]];const la=Math.hypot(a[0],a[1]);a=la<1e-3?[0,1]:[a[0]/la,a[1]/la];let n=[-a[1],a[0]];if(n[0]*LS[0]+n[1]*LS[1]<0)n=[-n[0],-n[1]];L._n=n;
+    // each slice of the part gets its own light, so curved backs and bent limbs read as round
+    const stops=gr=>{gr.addColorStop(0,pal.rim);gr.addColorStop(.08,pal.dk);gr.addColorStop(.3,pal.sh);gr.addColorStop(.58,pal.base);gr.addColorStop(.83,pal.lit);gr.addColorStop(1,pal.hi);return gr};
+    const base=stops(ctx.createLinearGradient(mx-n[0]*Rr,my-n[1]*Rr,mx+n[0]*Rr,my+n[1]*Rr));ctx.fillStyle=base;polys(ctx,L.sil);ctx.fill();
+    for(let i=0;i<L.sil.length;i++){const qa=R[i].c,qb=R[i+1].c,ri=Math.max(R[i].rr||0,R[i+1].rr||0,.4);let b=[qb[0]-qa[0],qb[1]-qa[1]];const lb=Math.hypot(b[0],b[1]);
+      let m=n;if(lb>ri*.35){b=[b[0]/lb,b[1]/lb];m=[-b[1],b[0]];if(m[0]*LS[0]+m[1]*LS[1]<0)m=[-m[0],-m[1]]}
+      const cx=(qa[0]+qb[0])/2,cy=(qa[1]+qb[1])/2;ctx.globalAlpha=.6;ctx.fillStyle=stops(ctx.createLinearGradient(cx-m[0]*ri,cy-m[1]*ri,cx+m[0]*ri,cy+m[1]*ri));polys(ctx,[L.sil[i]]);ctx.fill();ctx.globalAlpha=1}
+    g=null}
+  if(g){ctx.fillStyle=g;polys(ctx,L.sil);ctx.fill()}
   if(pal.spec&&!L.ball&&L._n&&Rr>1.5){ctx.save();polys(ctx,L.sil);ctx.clip();ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineCap="round";ctx.lineWidth=Rr*.22;
     ctx.beginPath();ctx.moveTo(c0[0]+L._n[0]*Rr*.42,c0[1]+L._n[1]*Rr*.42);ctx.lineTo(c1[0]+L._n[0]*Rr*.42,c1[1]+L._n[1]*Rr*.42);ctx.stroke();ctx.restore()}
 }
@@ -1085,14 +1097,17 @@ function glowSil(ctx,sil,s,u,clip){ctx.save();if(clip){polys(ctx,clip);ctx.clip(
   ctx.globalAlpha=.5+.38*u;ctx.fillStyle="#CDF564";ctx.fillRect(x0,y0,x1-x0,y1-y0);
   ctx.globalAlpha=.4;ctx.strokeStyle="#191414";ctx.lineWidth=1/s*1.2;ctx.beginPath();for(let x=x0-(y1-y0);x<x1;x+=2.6){ctx.moveTo(x,y1);ctx.lineTo(x+(y1-y0),y0)}ctx.stroke();ctx.restore()}
 function shiftY(R,dy){R.all.concat(R.props.flatMap(g=>g.items),Object.values(R.decals)).forEach(L=>L.rings.forEach(r=>{r.forEach(q=>q[1]+=dy);if(r.c&&!r.includes(r.c))r.c[1]+=dy}));
-  R.face.forEach(f=>{[f.p,f.a,f.b,f.pts].forEach(v=>{if(!v)return;if(Array.isArray(v[0]))v.forEach(q=>q[1]+=dy);else v[1]+=dy})});Object.values(R.land).forEach(v=>v[1]+=dy)}
+  R.seams.forEach(S=>{S.ring.forEach(q=>q[1]+=dy);S.ring.c[1]+=dy});R.folds.forEach(f=>f.forEach(q=>q[1]+=dy));
+  R.face.forEach(f=>{[f.p,f.a,f.b,f.pts,f.f2].forEach(v=>{if(!v)return;if(Array.isArray(v[0]))v.forEach(q=>q[1]+=dy);else v[1]+=dy})});Object.values(R.land).forEach(v=>v[1]+=dy)}
 function buildPose(p,opt){const R=rig(p,opt);let m=-1e9;R.all.forEach(L=>L.rings.forEach(r=>r.forEach(q=>m=Math.max(m,q[1]))));shiftY(R,G-m);return R}
 
 function drawFig(ctx,W,H,p,opt={}){
   ctx.clearRect(0,0,W,H);
   const t=performance.now()/1000;
   const baseYaw=opt.yaw!=null?opt.yaw:(opt.plumb?16:28);
-  const yaw=baseYaw+(RM?0:Math.sin(t*.38)*5)+CAM_DRAG, pr=cam3(yaw,opt.plumb?8:14);
+  const sw=opt.swing==null||RM?1:Math.min(1,opt.swing/1.4);
+  const yaw=baseYaw+(RM?0:Math.sin(t*.38)*5)+CAM_DRAG+(1-ease(sw))*60, pr=cam3(yaw,opt.plumb?8:14);
+  opt=Object.assign({},opt,{breath:RM?0:Math.sin(t*1.3)});
   const R=buildPose(p,opt);
   // framing from all poses of this exercise, so the camera does not pump while the figure moves
   const frames=(opt.frameFrom||[p]).map(q=>q===p?R:buildPose(q,opt));
@@ -1126,19 +1141,33 @@ function drawFig(ctx,W,H,p,opt={}){
   const groups=R.groups.concat(R.props).sort((a,b)=>a.z-b.z);
   const u=opt.u==null?.5:opt.u,focus=new Set(opt.focus||[]);
   const V=[Math.sin(yaw*Math.PI/180),0,Math.cos(yaw*Math.PI/180)];
+  const hiDetail=s>1.7;
+  R.all.forEach(L=>project(L,pr));
+  const castOn=(src,dst)=>{ctx.save();polys(ctx,dst.flatMap(L=>L.sil));ctx.clip();[[1.8,.1],[3,.08],[4.4,.06]].forEach(([k,al])=>{ctx.save();ctx.translate(-LS[0]*k,-LS[1]*k);ctx.fillStyle=`rgba(45,8,60,${al})`;src.forEach(L=>{polys(ctx,L.sil);ctx.fill()});ctx.restore()});ctx.restore()};
+  const seam=(S)=>{ctx.strokeStyle=S.col;ctx.lineWidth=S.w;ctx.beginPath();let on=false;const P=S.ring.map(pr);S.ring.concat([S.ring[0]]).forEach((q,i)=>{const vis=V3.dot(V3.nrm(V3.sub(q,S.ring.c)),V)>.08,pp=P[i%P.length];if(vis){on?ctx.lineTo(pp[0],pp[1]):ctx.moveTo(pp[0],pp[1]);on=true}else on=false});ctx.stroke()};
   groups.forEach(g=>{
-    const items=g.items.filter(L=>{project(L,pr);return !(L.name==="ear"&&V3.dot(V3.nrm(V3.sub(L.rings[0].c,R.head.rings[5].c)),V)<0)});
+    const items=g.items.filter(L=>{if(L.lod==="hi"&&!hiDetail||L.lod==="lo"&&hiDetail)return false;project(L,pr);return !(L.name==="ear"&&V3.dot(V3.nrm(V3.sub(L.rings[0].c,R.head.rings[5].c)),V)<0)});
     ctx.lineJoin="round";ctx.strokeStyle="rgba(25,20,20,.8)";ctx.lineWidth=1.6;items.forEach(L=>{polys(ctx,L.sil);ctx.stroke()});
     items.forEach(L=>{paintLoft(ctx,L,s,false);
       for(const k in R.targets)if(R.targets[k]===L&&focus.has(k))glowSil(ctx,L.sil,s,u)});
+    if(g.key==="torso"){const tee=g.items[1];
+      R.folds.forEach(f=>{const n0=V3.dot(V3.nrm(V3.sub(f[1],R.land.hip)),V);if(n0<.05)return;const P=f.map(pr);ctx.strokeStyle="rgba(94,10,61,.5)";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.quadraticCurveTo(P[1][0],P[1][1],P[2][0],P[2][1]);ctx.stroke()});
+      R.seams.filter(S=>S.after==="torso").forEach(seam);
+      castOn(R.arms[0].cast,[tee,g.items[0]])}
+    if(g.key==="neck"){castOn([R.head,R.jaw],[R.neckL]);R.seams.filter(S=>S.after==="neck").forEach(seam)}
     if(g.key==="torso")["glute","chest","upback","core"].forEach(k=>{if(!focus.has(k))return;const D=R.decals[k];project(D,pr);glowSil(ctx,D.sil,s,u,D.clip.sil)});
     if(g.key==="head")R.face.forEach(f=>{const vis=V3.dot(f.n,V);if(vis<.12)return;
-      if(f.k==="eye"){const q=pr(f.p),fo=Math.max(.35,Math.min(1,vis*1.4));ctx.fillStyle="#191414";ctx.beginPath();ctx.ellipse(q[0],q[1],1.15*fo,1.35,0,0,7);ctx.fill();
-        ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(q[0]-.35*fo,q[1]-.45,.38,0,7);ctx.fill();
-        const a=pr(f.b[0]),b=pr(f.b[1]);ctx.strokeStyle="#191414";ctx.lineWidth=.95;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+      if(f.k==="eye"){const q=pr(f.p),q2=pr(f.f2),fo=Math.max(.35,Math.min(1,vis*1.4)),bl=RM||(t%4.3)>.13?1:.12;let fx=q2[0]-q[0],fy=q2[1]-q[1];const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
+        if(hiDetail){ctx.fillStyle="#fff7f2";ctx.beginPath();ctx.ellipse(q[0],q[1],1.6*fo,1.15*bl,0,0,7);ctx.fill();
+          ctx.save();ctx.beginPath();ctx.ellipse(q[0],q[1],1.6*fo,1.15*bl,0,0,7);ctx.clip();ctx.fillStyle="#2b1d17";ctx.beginPath();ctx.ellipse(q[0]+fx*.45,q[1]+fy*.2,.95*fo,1.0,0,0,7);ctx.fill();
+          ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(q[0]+fx*.25-.25,q[1]-.35,.3,0,7);ctx.fill();ctx.restore();
+          ctx.strokeStyle="#191414";ctx.lineWidth=.6;ctx.beginPath();ctx.ellipse(q[0],q[1],1.65*fo,1.2*bl,0,Math.PI*1.02,Math.PI*1.98);ctx.stroke()}
+        else{ctx.fillStyle="#191414";ctx.beginPath();ctx.ellipse(q[0],q[1],1.1*fo,1.3*bl,0,0,7);ctx.fill()}
+        const a=pr(f.b[0]),b=pr(f.b[1]);ctx.strokeStyle="#1b1517";ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-.5,b[0],b[1]);ctx.stroke()}
       if(f.k==="cheek"){const q=pr(f.p),g2=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],3.2);g2.addColorStop(0,"rgba(255,90,120,.35)");g2.addColorStop(1,"rgba(255,90,120,0)");ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,7);ctx.fill()}
       if(f.k==="strand"){const P=f.pts.map(pr);ctx.strokeStyle="rgba(150,130,170,.55)";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.bezierCurveTo(P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]);ctx.stroke()}
-      if(f.k==="mouth"){const a=pr(f.a),b=pr(f.b);ctx.strokeStyle="#a83a58";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.5,b[0],b[1]);ctx.stroke()}});
+      if(f.k==="mouth"){const a=pr(f.a),b=pr(f.b);ctx.strokeStyle="#a83a58";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.5,b[0],b[1]);ctx.stroke();
+        if(hiDetail){ctx.strokeStyle="rgba(255,190,180,.7)";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(lerp(a[0],b[0],.3),lerp(a[1],b[1],.3)+.9);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+1.4,lerp(a[0],b[0],.7),lerp(a[1],b[1],.7)+.9);ctx.stroke()}}});
   });
   // plumb line through the ankle with ear, shoulder, hip and ankle marks
   let off=null;
@@ -1268,7 +1297,7 @@ const FMODE={
 function drawFoot(ctx,W,H,mode,u,t=0,e=null,mirror=false){const m=FMODE[mode];drawFootQ(ctx,W,H,m.f(u,t,e),{focus:m.focus,prop:m.prop,mirror,u})}
 function exDraw(id){const e=EX[id];
   if(e.foot)return(ctx,w,h,t,mirror)=>drawFoot(ctx,w,h,e.mode,e.type==="time"?holdU(t):repU(e,t),t,e,mirror);
-  const [A,B]=POSES[id];return(ctx,w,h,t,mirror)=>{const u=e.type==="time"?holdU(t):repU(e,t);return drawFig(ctx,w,h,mix(A,B,u),{focus:e.focus,prop:e.prop,mirror,u,frameFrom:[A,B],ghost:e.type==="reps"?B:null,yaw:POSE_YAW[id]})}}
+  const [A,B]=POSES[id];return(ctx,w,h,t,mirror)=>{const u=e.type==="time"?holdU(t):repU(e,t);return drawFig(ctx,w,h,mix(A,B,u),{focus:e.focus,prop:e.prop,mirror,u,frameFrom:[A,B],ghost:e.type==="reps"?B:null,yaw:POSE_YAW[id],swing:t})}}
 const exFig=exDraw;
 
 /* ================= hero: liquid colour, a new look on every visit =================
