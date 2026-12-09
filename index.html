@@ -386,6 +386,18 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
 .brk .bar i{display:block;height:100%;width:0;background:var(--citric);transition:width .25s linear}
 .brk .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;border:0}
 @media (max-width:760px){.focus{grid-template-columns:1fr;justify-items:center;text-align:center}.fchips,.fbtns{justify-content:center}.fsnd{justify-content:center}.fc p{margin-inline:auto}}
+
+/* ---- confetti and look picker ---- */
+.fin #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#lookBtn{align-self:flex-start}
+.lookPrev{position:relative;height:230px;background:var(--lilac);border:2px solid var(--ink)}
+.lookPrev canvas{position:absolute;inset:0;width:100%;height:100%}
+.lk{display:flex;flex-direction:column;gap:8px}
+.lk b{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--c);padding:0;transition:transform .15s}
+.sw:hover{transform:scale(1.08)}
+.sw[aria-pressed="true"]{outline:3px solid var(--fuchsia);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -460,6 +472,7 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
             <dt>Сегодня</dt><dd id="stToday">—</dd>
             <dt>Слово</dt><dd id="stLetter">—</dd>
           </dl>
+          <button class="btn ghost" id="lookBtn" type="button"><span>Настроить внешность</span><span>✱</span></button>
         </div>
       </div>
     </section>
@@ -488,19 +501,6 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
     </section>
 
 
-    <section class="in" id="photo" data-b="black">
-      <div class="ttl"><h2>Фото-<em>контроль</em></h2><span class="mono mute">раз в неделю · 1 минута</span><p>Сфотографируйся сбоку в полный рост, стоя как обычно, не выпрямляясь специально. Отметь ухо и косточку на щиколотке — посчитаем, насколько голова ушла вперёд от линии отвеса, и покажем «было — стало».</p></div>
-      <div class="ph-grid">
-        <div class="ph-cmp" id="phCmp"><div class="ph-empty" id="phEmpty"><div><b>Пока нет фото</b>Первое фото станет точкой «было». Через несколько недель сравним его с новым.</div></div></div>
-        <div class="ph-side">
-          <div class="ph-num"><b id="phAng">—</b><span>наклон головы вперёд от линии отвеса</span><em id="phVerdict"></em></div>
-          <svg class="ph-sp" id="phSp" aria-hidden="true"></svg>
-          <label class="btn primary ph-up"><input type="file" accept="image/*" id="phFile" hidden><span>Добавить фото</span><span>сбоку</span></label>
-          <ul class="ph-list" id="phList"></ul>
-          <p class="ph-note">Фото хранятся только в этом браузере и никуда не отправляются. Сами цифры сохраняются в прогрессе.</p>
-        </div>
-      </div>
-    </section>
     <section class="in" id="pauses" data-b="pink">
       <div class="ttl"><h2>Перерывы <em>за ноутбуком</em></h2><span class="mono mute">между делами · 30 секунд</span></div>
       <div class="split">
@@ -613,11 +613,12 @@ section[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
 
 <!-- finish -->
 <div class="ov fin" id="finish" hidden>
+  <canvas id="conf" aria-hidden="true"></canvas>
   <div class="ovin">
     <div class="mono mute" id="fTag">Тренировка выполнена</div>
     <div class="counter" id="fBig">+1</div>
     <div class="pname" id="fHead"></div>
-    <div class="stage"><canvas id="fCv"></canvas><div class="tag mono mute">Было → стало</div></div>
+    <div class="stage"><canvas id="fCv"></canvas><div class="tag mono mute" id="fStageTag">Выпрямляемся ✱</div></div>
     <p id="fNote" style="margin:0;max-width:60ch;font-size:17px"></p>
     <div class="pctl" id="fCtl"></div>
   </div>
@@ -1051,7 +1052,7 @@ function rig(p,opt={}){
   [-1,1].forEach(sg=>face.push({k:"cheek",p:Hd(.66,-.22,.6*sg),n:headN(.66,-.22,.6*sg)}));
   const onS=(x,y,z,k)=>{const l=Math.hypot(x,y,z);return Hd(x/l,y/l,z/l,k)};
   [-.62,-.3,0,.3,.62].forEach(z=>{const pts=[[-.7,.62],[-.2,.98],[.35,.92],[.78,.55]].map(([x,y])=>onS(x,y,z,1.06));face.push({k:"strand",p:pts[1].slice(),n:headN(-.1,.8,z),pts})});
-  const seams=[{ring:seamRing(.235,.3,1),col:"rgba(94,10,61,.75)",w:.8,after:"torso"},{ring:seamRing(1.0,.3,.72),col:"rgba(94,10,61,.85)",w:1.1,after:"neck"}];
+  const seams=[{ring:seamRing(.235,.3,1),w:.8,after:"torso"},{ring:seamRing(1.0,.3,.72),w:1.1,after:"neck"}];
   const folds=[[[.64,122],[.52,136],[.42,124]],[[.47,150],[.37,162],[.3,148]],[[.6,52],[.5,40],[.4,54]]].map(f=>f.map(([t,a])=>surf(t,a)));
   // props
   const props=[];
@@ -1110,12 +1111,15 @@ function drawFig(ctx,W,H,p,opt={}){
   opt=Object.assign({},opt,{breath:RM?0:Math.sin(t*1.3)});
   const R=buildPose(p,opt);
   // framing from all poses of this exercise, so the camera does not pump while the figure moves
-  const frames=(opt.frameFrom||[p]).map(q=>q===p?R:buildPose(q,opt));
-  let wx0=1e9,wx1=-1e9;frames.forEach(F=>F.all.forEach(L=>L.rings.forEach(r=>r.forEach(q=>{wx0=Math.min(wx0,q[0]);wx1=Math.max(wx1,q[0])}))));
+  const box=(list,prop)=>{const frames=list.map(q=>q===p?R:buildPose(q,opt));
+    let wx0=1e9,wx1=-1e9;frames.forEach(F=>F.all.forEach(L=>L.rings.forEach(r=>r.forEach(q=>{wx0=Math.min(wx0,q[0]);wx1=Math.max(wx1,q[0])}))));
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const acc=v=>{const q=pr(v);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])};
+    frames.forEach(F=>F.all.forEach(L=>L.rings.forEach(r=>r.forEach(acc))));[[wx0-12,G,-24],[wx1+12,G,-24],[wx1+12,G+1.8,24],[wx0-12,G+1.8,24]].forEach(acc);
+    if(prop==="wall"||prop==="door")y0=Math.min(y0,pr([0,G-160,0])[1]);return{wx0,wx1,x0,x1,y0,y1}};
+  let B0=box(opt.frameFrom||[p],opt.prop);
+  if(opt.frameTo){const B1=box(opt.frameTo,opt.prop2),k=opt.fk||0;for(const key in B0)B0[key]=lerp(B0[key],B1[key],k)}
+  const {wx0,wx1,x0,x1}=B0;let y0=B0.y0,y1=B0.y1;
   const mat=[[wx0-12,G,-24],[wx1+12,G,-24],[wx1+12,G,24],[wx0-12,G,24]],matS=mat.map(v=>[v[0],v[1]+1.8,v[2]]);
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const acc=v=>{const q=pr(v);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])};
-  frames.forEach(F=>F.all.forEach(L=>L.rings.forEach(r=>r.forEach(acc))));mat.concat(matS).forEach(acc);
-  if(opt.prop==="wall"||opt.prop==="door")y0=Math.min(y0,pr([0,G-160,0])[1]);
   const pad=opt.icon?10:opt.plumb?18:22;
   const s=Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),ox=W/2-(x0+x1)/2*s,oy=H/2-(y0+y1)/2*s;
   ctx.save();if(opt.mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.translate(ox,oy);ctx.scale(s,s);ctx.lineJoin="round";ctx.lineCap="round";
@@ -1144,14 +1148,14 @@ function drawFig(ctx,W,H,p,opt={}){
   const hiDetail=s>1.7;
   R.all.forEach(L=>project(L,pr));
   const castOn=(src,dst)=>{ctx.save();polys(ctx,dst.flatMap(L=>L.sil));ctx.clip();[[1.8,.1],[3,.08],[4.4,.06]].forEach(([k,al])=>{ctx.save();ctx.translate(-LS[0]*k,-LS[1]*k);ctx.fillStyle=`rgba(45,8,60,${al})`;src.forEach(L=>{polys(ctx,L.sil);ctx.fill()});ctx.restore()});ctx.restore()};
-  const seam=(S)=>{ctx.strokeStyle=S.col;ctx.lineWidth=S.w;ctx.beginPath();let on=false;const P=S.ring.map(pr);S.ring.concat([S.ring[0]]).forEach((q,i)=>{const vis=V3.dot(V3.nrm(V3.sub(q,S.ring.c)),V)>.08,pp=P[i%P.length];if(vis){on?ctx.lineTo(pp[0],pp[1]):ctx.moveTo(pp[0],pp[1]);on=true}else on=false});ctx.stroke()};
+  const seam=(S)=>{ctx.strokeStyle=PAL3.tee.dk;ctx.lineWidth=S.w;ctx.beginPath();let on=false;const P=S.ring.map(pr);S.ring.concat([S.ring[0]]).forEach((q,i)=>{const vis=V3.dot(V3.nrm(V3.sub(q,S.ring.c)),V)>.08,pp=P[i%P.length];if(vis){on?ctx.lineTo(pp[0],pp[1]):ctx.moveTo(pp[0],pp[1]);on=true}else on=false});ctx.stroke()};
   groups.forEach(g=>{
     const items=g.items.filter(L=>{if(L.lod==="hi"&&!hiDetail||L.lod==="lo"&&hiDetail)return false;project(L,pr);return !(L.name==="ear"&&V3.dot(V3.nrm(V3.sub(L.rings[0].c,R.head.rings[5].c)),V)<0)});
     ctx.lineJoin="round";ctx.strokeStyle="rgba(25,20,20,.8)";ctx.lineWidth=1.6;items.forEach(L=>{polys(ctx,L.sil);ctx.stroke()});
     items.forEach(L=>{paintLoft(ctx,L,s,false);
       for(const k in R.targets)if(R.targets[k]===L&&focus.has(k))glowSil(ctx,L.sil,s,u)});
     if(g.key==="torso"){const tee=g.items[1];
-      R.folds.forEach(f=>{const n0=V3.dot(V3.nrm(V3.sub(f[1],R.land.hip)),V);if(n0<.05)return;const P=f.map(pr);ctx.strokeStyle="rgba(94,10,61,.5)";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.quadraticCurveTo(P[1][0],P[1][1],P[2][0],P[2][1]);ctx.stroke()});
+      R.folds.forEach(f=>{const n0=V3.dot(V3.nrm(V3.sub(f[1],R.land.hip)),V);if(n0<.05)return;const P=f.map(pr);ctx.globalAlpha=.55;ctx.strokeStyle=PAL3.tee.dk;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.quadraticCurveTo(P[1][0],P[1][1],P[2][0],P[2][1]);ctx.stroke();ctx.globalAlpha=1});
       R.seams.filter(S=>S.after==="torso").forEach(seam);
       castOn(R.arms[0].cast,[tee,g.items[0]])}
     if(g.key==="neck"){castOn([R.head,R.jaw],[R.neckL]);R.seams.filter(S=>S.after==="neck").forEach(seam)}
@@ -1165,7 +1169,7 @@ function drawFig(ctx,W,H,p,opt={}){
         else{ctx.fillStyle="#191414";ctx.beginPath();ctx.ellipse(q[0],q[1],1.1*fo,1.3*bl,0,0,7);ctx.fill()}
         const a=pr(f.b[0]),b=pr(f.b[1]);ctx.strokeStyle="#1b1517";ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-.5,b[0],b[1]);ctx.stroke()}
       if(f.k==="cheek"){const q=pr(f.p),g2=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],3.2);g2.addColorStop(0,"rgba(255,90,120,.35)");g2.addColorStop(1,"rgba(255,90,120,0)");ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,7);ctx.fill()}
-      if(f.k==="strand"){const P=f.pts.map(pr);ctx.strokeStyle="rgba(150,130,170,.55)";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.bezierCurveTo(P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]);ctx.stroke()}
+      if(f.k==="strand"){const P=f.pts.map(pr);ctx.globalAlpha=.55;ctx.strokeStyle=PAL3.hair.hi;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.bezierCurveTo(P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]);ctx.stroke();ctx.globalAlpha=1}
       if(f.k==="mouth"){const a=pr(f.a),b=pr(f.b);ctx.strokeStyle="#a83a58";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.5,b[0],b[1]);ctx.stroke();
         if(hiDetail){ctx.strokeStyle="rgba(255,190,180,.7)";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(lerp(a[0],b[0],.3),lerp(a[1],b[1],.3)+.9);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+1.4,lerp(a[0],b[0],.7),lerp(a[1],b[1],.7)+.9);ctx.stroke()}}});
   });
@@ -1295,9 +1299,71 @@ const FMODE={
  roll:{f:(u,t)=>({ball:RM?.5:.5-.5*Math.cos(t*2*Math.PI/4)}),focus:["arch"],prop:"roll"}
 };
 function drawFoot(ctx,W,H,mode,u,t=0,e=null,mirror=false){const m=FMODE[mode];drawFootQ(ctx,W,H,m.f(u,t,e),{focus:m.focus,prop:m.prop,mirror,u})}
-function exDraw(id){const e=EX[id];
-  if(e.foot)return(ctx,w,h,t,mirror)=>drawFoot(ctx,w,h,e.mode,e.type==="time"?holdU(t):repU(e,t),t,e,mirror);
-  const [A,B]=POSES[id];return(ctx,w,h,t,mirror)=>{const u=e.type==="time"?holdU(t):repU(e,t);return drawFig(ctx,w,h,mix(A,B,u),{focus:e.focus,prop:e.prop,mirror,u,frameFrom:[A,B],ghost:e.type==="reps"?B:null,yaw:POSE_YAW[id],swing:t})}}
+/* ================= exercise state: what to draw at time t ================= */
+function exState(id,t){const e=EX[id],u=e.type==="time"?holdU(t):repU(e,t);
+  if(e.foot){const m=FMODE[e.mode];return{kind:"foot",id,q:m.f(u,t,e),opt:{focus:m.focus,prop:m.prop,u}}}
+  const [A,B]=POSES[id];return{kind:"body",id,p:mix(A,B,u),opt:{focus:e.focus,prop:e.prop,u,frameFrom:[A,B],ghost:e.type==="reps"?B:null,yaw:POSE_YAW[id]}}}
+function drawState(ctx,w,h,st,mirror,extra={}){const o=Object.assign({},st.opt,{mirror},extra);return st.kind==="foot"?drawFootQ(ctx,w,h,st.q,o):drawFig(ctx,w,h,st.p,o)}
+function exDraw(id){return(ctx,w,h,t,mirror)=>drawState(ctx,w,h,exState(id,t),mirror,{swing:t})}
+/* one exercise flows into the next: poses, camera and framing are blended over ~0.9 s */
+function blendState(a,b,k){
+  if(a.kind==="foot"){const q={};new Set(Object.keys(a.q).concat(Object.keys(b.q))).forEach(key=>q[key]=lerp(+a.q[key]||0,+b.q[key]||0,k));
+    return{kind:"foot",q,opt:Object.assign({},k<.5?a.opt:b.opt,{u:b.opt.u})}}
+  const p=mix(a.p,b.p,k);p.face=k<.5?a.p.face:b.p.face;
+  return{kind:"body",p,opt:Object.assign({},b.opt,{frameFrom:a.opt.frameFrom,frameTo:b.opt.frameFrom,fk:k,prop:k<.5?a.opt.prop:b.opt.prop,prop2:b.opt.prop,
+    focus:k<.5?a.opt.focus:b.opt.focus,ghost:null,yaw:lerp(a.opt.yaw==null?28:a.opt.yaw,b.opt.yaw==null?28:b.opt.yaw,k)})}}
+function playerFig(cv,show,prev){const t0w=performance.now();
+  return(ctx,w,h,t)=>{const tt=PL&&PL.paused?PL.pt:t;let cur=exState(show.it.id,tt);
+    const k=RM?1:Math.min(1,(performance.now()-t0w)/900),same=prev&&prev.state.kind===cur.kind&&prev.mirror===show.mirror;
+    if(prev&&k<1){if(same)cur=blendState(prev.state,cur,ease(k));else cv.style.opacity=(.1+.9*ease(k)).toFixed(3)}else cv.style.opacity="";
+    drawState(ctx,w,h,cur,show.mirror,prev?{}:{swing:tt});
+    if(PL)PL.last={state:k<1&&same?cur:exState(show.it.id,tt),mirror:show.mirror};tick(t)}}
+
+/* ================= finish: straighten up, arms up, confetti ================= */
+const VICTORY=P({curve:-2,neck:-97,a1:[-64,-74],a2:[-116,-108]});
+function celebrate(p0,t){const a=RM?1:Math.min(1,Math.max(0,(t-.3)/1.3)),b=RM?1:Math.min(1,Math.max(0,(t-1.7)/.8));
+  let q=heroPose(lerp(p0,1,ease(a)),t);q=mix(q,VICTORY,ease(b));
+  if(b>=1&&!RM){const w=Math.sin(t*5)*5;q.a1=[q.a1[0]+w,q.a1[1]+w*1.4];q.a2=[q.a2[0]-w,q.a2[1]-w*1.4]}return q}
+const CONF=Array.from({length:150},(_,i)=>{const r=k=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+  return{b:i<90?0:1.75,x:r(1),vx:(r(2)-.5)*1.25,vy:.55+r(3)*.75,s:.6+r(4)*.8,rot:r(5)*6.28,spin:(r(6)-.5)*14,flip:2+r(7)*6,sh:Math.floor(r(8)*3),c:["#4100F5","#CDF564","#F037A5","#FF4632","#9BF0E1","#FBF1E6"][i%6]}});
+function drawConfetti(ctx,W,H,t){ctx.clearRect(0,0,W,H);if(RM||t>7)return;const U=Math.min(W,H)/100;
+  CONF.forEach(c=>{const tt=t-c.b;if(tt<0)return;const dr=1-Math.exp(-1.6*tt);
+    const x=W*(.5+(c.x-.5)*.25)+c.vx*W*.7*dr+Math.sin(tt*3+c.rot)*U*2,y=H*.42-c.vy*H*.9*dr+H*.42*tt*tt*.5;if(y>H+40)return;
+    ctx.save();ctx.translate(x,y);ctx.rotate(c.rot+c.spin*tt);ctx.scale(1,Math.cos(tt*c.flip));ctx.globalAlpha=Math.min(1,Math.max(0,(6.5-t)/1.2));ctx.fillStyle=c.c;
+    const z=U*1.4*c.s;if(c.sh===0)ctx.fillRect(-z*.5,-z,z,z*2);else if(c.sh===1){ctx.beginPath();ctx.arc(0,0,z*.75,0,7);ctx.fill()}
+    else{ctx.font=`900 ${z*3}px Manrope, Arial, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("✱",0,0)}ctx.restore()})}
+
+/* ================= look: tee, shorts, hair and skin colours ================= */
+const LOOK_OPT={
+ tee:[["fuchsia","#F037A5","Фуксия"],["klein","#4100F5","Синяя"],["citric","#CDF564","Лаймовая"],["tangerine","#FF4632","Мандариновая"],["black","#2a2426","Чёрная"],["white","#f4f1ee","Белая"]],
+ shorts:[["klein","#4100F5","Синие"],["black","#2a2426","Чёрные"],["fuchsia","#F037A5","Фуксия"],["aqua","#5fd6c4","Бирюзовые"],["grey","#8c8a96","Серые"]],
+ hair:[["black","#1b1517","Чёрные"],["brown","#6b3e26","Каштановые"],["blond","#e3b75e","Светлые"],["ginger","#c8562a","Рыжие"],["pink","#ff6fb5","Розовые"]],
+ skin:[["s1","#f6c0a8","Светлая"],["s2","#ef9a84","Тёплая"],["s3","#c98058","Смуглая"],["s4","#7a4430","Тёмная"]]
+};
+const SKINS={
+ s1:{rim:"#ffe08a",dk:"#a0566a",sh:"#d98a8f",base:"#f6c0a8",lit:"#ffd9c4",hi:"#fff0e6",spec:1},
+ s2:{rim:"#ffd36b",dk:"#8e3f5e",sh:"#c45f74",base:"#ef9a84",lit:"#ffbe9c",hi:"#ffe3cc",spec:1},
+ s3:{rim:"#ffc65a",dk:"#5e2a36",sh:"#94504a",base:"#c98058",lit:"#e0a074",hi:"#f6c79c",spec:1},
+ s4:{rim:"#ffb347",dk:"#241016",sh:"#4a2620",base:"#7a4430",lit:"#9a5c40",hi:"#c4876a",spec:1}
+};
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),toHex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+const mixC=(a,b,k)=>{const A=hexRGB(a),B=hexRGB(b);return toHex(A.map((v,i)=>v+(B[i]-v)*k))};
+const palOf=(base,far)=>{const b=far?mixC(base,"#2a0a3a",.32):base;return{rim:mixC(b,"#ffffff",far?.25:.5),dk:mixC(b,"#1a0626",.68),sh:mixC(b,"#2a0a3a",.42),base:mixC(b,"#2a0a3a",.16),lit:b,hi:mixC(b,"#ffffff",.42)}};
+const skinFar=k=>{const s=SKINS[k],o={};for(const key in s)o[key]=key==="spec"?0:mixC(s[key],"#3a1240",.32);return o};
+function applyLook(){const L=Object.assign({tee:"fuchsia",shorts:"klein",hair:"black",skin:"s2"},(typeof S!=="undefined"&&S.look)||{});
+  const col=(k)=>(LOOK_OPT[k].find(o=>o[0]===L[k])||LOOK_OPT[k][0])[1];
+  PAL3.tee=palOf(col("tee"));PAL3.teeFar=palOf(col("tee"),1);PAL3.shorts=palOf(col("shorts"));PAL3.shortsFar=palOf(col("shorts"),1);
+  const hb=col("hair");PAL3.hair=L.hair==="black"?{rim:"#8f72ff",dk:"#050404",sh:"#0c0a0b",base:"#1b1517",lit:"#2c2329",hi:"#6a5870"}:Object.assign(palOf(hb),{rim:"#8f72ff"});
+  PAL3.skin=Object.assign({},SKINS[L.skin]||SKINS.s2);PAL3.skinFar=skinFar(SKINS[L.skin]?L.skin:"s2")}
+function openLook(){const L=Object.assign({tee:"fuchsia",shorts:"klein",hair:"black",skin:"s2"},S.look||{});
+  const row=(k,title)=>`<div class="lk"><b>${title}</b><div class="sws">${LOOK_OPT[k].map(([v,c,n])=>`<button type="button" class="sw" data-k="${k}" data-v="${v}" aria-label="${n}" aria-pressed="${L[k]===v}" style="--c:${c}"></button>`).join("")}</div></div>`;
+  sheet(`<div class="mono mute">Твой человечек</div><h3>Внешность</h3><div class="lookPrev"><canvas id="lookCv" aria-hidden="true"></canvas></div>
+    ${row("tee","Футболка")}${row("shorts","Шорты")}${row("hair","Волосы")}${row("skin","Кожа")}
+    <div class="opts"><button class="opt" data-a="ok">Готово</button></div>`);
+  const [A,B]=POSES.w_raise;addFig($("lookCv"),(ctx,w,h,t)=>{const u=repU(EX.w_raise,t);drawFig(ctx,w,h,mix(A,B,u),{u,frameFrom:[A,B],yaw:34})});
+  $("sheetCard").querySelectorAll(".sw").forEach(b=>b.onclick=()=>{S.look=Object.assign({},S.look||{},{[b.dataset.k]:b.dataset.v});save();applyLook();
+    $("sheetCard").querySelectorAll(`.sw[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b))})}
+
 const exFig=exDraw;
 
 /* ================= hero: liquid colour, a new look on every visit =================
@@ -1384,7 +1450,7 @@ const trn=n=>plural(n,"тренировку","тренировки","трени�
 function fmtD(d){const [y,m,dd]=d.split("-");return dd+"."+m+"."+y.slice(2)}
 function needs(items){const s=new Set();items.forEach(it=>{const e=EX[it.id];if(e.prop==="door")s.add("дверной проём");if(e.prop==="towel")s.add("полотенце");if(e.prop==="pillow")s.add("подушка");if(e.prop==="ball")s.add("мячик");if(e.prop==="wall")s.add("стена");if(/коврик|полу|кровати/.test(e.w))s.add("коврик или кровать")});return[...s].join(", ")||"ничего"}
 
-function render(){
+function render(){applyLook();
   const done=S.done,ses=sessionFor(done),ph=PHASES[ses.ph],finished=done>=TOTAL;
   heroP=postureP(done);
   $("statTxt").textContent=Math.min(done,TOTAL)+" из "+TOTAL;
@@ -1471,14 +1537,14 @@ function openPlayer(kind){
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
   showStep();
 }
-function closePlayer(){$("player").hidden=true;document.body.style.overflow="";if(pFig)FIGS.delete(pFig);PL=null;try{wake&&wake.release()}catch(e){}}
+function closePlayer(){$("player").hidden=true;$("pCv").style.opacity="";document.body.style.overflow="";if(pFig)FIGS.delete(pFig);PL=null;try{wake&&wake.release()}catch(e){}}
 function showStep(){
   const st=PL.steps[PL.i];PL.running=false;PL.count=0;PL.paused=false;
   const wi=PL.steps.slice(0,PL.i+1).filter(s=>s.k==="work").length-(st.k==="work"?1:0);
   [...$("track").children].forEach((el,i)=>el.className=i<wi?"d":(i===wi&&st.k==="work"?"c":""));
   if(pFig)FIGS.delete(pFig);
-  const show=st.k==="work"?st:st.next,e=show.e,draw=exDraw(show.it.id);
-  pFig=addFig($("pCv"),(ctx,w,h,t)=>{const tt=PL&&PL.paused?PL.pt:t;draw(ctx,w,h,tt,show.mirror);tick(t)});
+  const show=st.k==="work"?st:st.next,e=show.e,prev=PL.last||null;
+  pFig=addFig($("pCv"),playerFig($("pCv"),show,prev));
   $("pTag").textContent=st.k==="rest"?"Отдых · дальше":"Темп · повторяй за моделью";
   $("pSide").textContent=show.side||"";
   $("pWork").hidden=st.k!=="work";$("pRest").hidden=st.k!=="rest";
@@ -1514,9 +1580,9 @@ function finish(){
     $("fTag").textContent="Блок для стоп выполнен";$("fBig").textContent="✓";
     $("fHead").textContent=`Стопы · тренировка ${S.feet.n}`;
     $("fNote").textContent=S.feet.n%8===0&&S.feet.n<=24?`Новый уровень: со следующего раза в блоке появится «${EX[FEET_LV[feetLevel()].find(([id])=>!FEET_LV[feetLevel()-1].some(([j])=>j===id))[0]].n}».`:FNOTES[S.feet.n%FNOTES.length];
-    const fig=addFig($("fCv"),(ctx,w,h,t)=>drawFoot(ctx,w,h,"short",RM?1:Math.min(1,Math.max(0,(t-.4)/1.8))));
+    const fig=addFig($("fCv"),(ctx,w,h,t)=>drawFoot(ctx,w,h,"short",RM?1:Math.min(1,Math.max(0,(t-.4)/1.8)))),cf=addFig($("conf"),(ctx,w,h,t)=>drawConfetti(ctx,w,h,t),1.5);$("fStageTag").textContent="Свод держится ✱";
     $("fCtl").innerHTML=`<button class="btn primary" id="fOk">Готово</button>`;
-    $("fOk").onclick=()=>{$("finish").hidden=true;document.body.style.overflow="";FIGS.delete(fig);render()};
+    $("fOk").onclick=()=>{$("finish").hidden=true;document.body.style.overflow="";FIGS.delete(fig);FIGS.delete(cf);render()};
     return;
   }
   if(!mini)S.done++;
@@ -1527,9 +1593,9 @@ function finish(){
   $("fBig").textContent=mini?"✓":"+1";
   $("fHead").textContent=mini?"Привычка жива. Полная тренировка подождёт до лучшего дня.":`Тренировка ${S.done} из ${TOTAL}`;
   $("fNote").textContent=mini?"В плохой день мини-версия — правильное решение. Курс не сдвигается назад.":(cp?"Ты дошёл до контрольной точки. Самое время пройти тест: будет видно, что изменилось.":NOTES[S.done%NOTES.length]);
-  const fig=addFig($("fCv"),(ctx,w,h,t)=>{const u=RM?1:Math.min(1,Math.max(0,(t-.4)/1.8));drawFig(ctx,w,h,heroPose(lerp(p0,p1,ease(u)),t),{plumb:true,tight:true,frameFrom:[STAND,SLOUCH]})});
+  const fig=addFig($("fCv"),(ctx,w,h,t)=>drawFig(ctx,w,h,celebrate(p0,t),{frameFrom:[STAND,VICTORY,SLOUCH],swing:t+.5})),cf=addFig($("conf"),(ctx,w,h,t)=>drawConfetti(ctx,w,h,t),1.5);$("fStageTag").textContent="Выпрямляемся ✱";
   $("fCtl").innerHTML=(cp?`<button class="btn primary" id="fExam">Пройти тест</button>`:"")+`<button class="btn ${cp?"ghost":"primary"}" id="fOk">Готово</button>`;
-  const close=()=>{$("finish").hidden=true;document.body.style.overflow="";FIGS.delete(fig);render()};
+  const close=()=>{$("finish").hidden=true;document.body.style.overflow="";FIGS.delete(fig);FIGS.delete(cf);render()};
   $("fOk").onclick=close;if(cp)$("fExam").onclick=()=>{close();exam()};
 }
 function sheet(html,cb){$("sheetCard").innerHTML=html;$("sheet").hidden=false;$("sheetCard").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{$("sheet").hidden=true;cb&&cb(b.dataset.a)})}
@@ -1555,7 +1621,7 @@ $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").hidd
 /* ================= scene, backdrop, cards ================= */
 const heroEl=$("hero"),htxt=heroEl.querySelector(".htxt");
 addFig($("sceneCv"),(ctx,w,h,t)=>{const sc=Math.max(0,Math.min(1,scrollY/Math.max(1,heroEl.offsetHeight)));htxt.style.setProperty("--sc",sc.toFixed(3));drawLava(ctx,w,h,t,sc)},.3);
-addFig($("dripCv"),(ctx,w,h,t)=>drawDrips(ctx,w,h,t));applyHeroVariant();
+addFig($("dripCv"),(ctx,w,h,t)=>drawDrips(ctx,w,h,t));applyHeroVariant();applyLook();$("lookBtn").onclick=openLook;
 ["pCv","heroCv","fCv"].forEach(id=>{const cv=$(id);if(!cv)return;let x=null;cv.style.touchAction="pan-y";cv.addEventListener("pointerdown",e=>{x=e.clientX});addEventListener("pointerup",()=>{x=null});cv.addEventListener("pointermove",e=>{if(x==null)return;CAM_DRAG=Math.max(-75,Math.min(75,CAM_DRAG+(e.clientX-x)*.45));x=e.clientX})});
 {const kin=$("kin"),sp=$("sprog");const kf=()=>{const r=kin.getBoundingClientRect(),vh=innerHeight;const p=Math.max(0,Math.min(1,(vh-r.top)/(vh+r.height)));kin.style.setProperty("--p",p.toFixed(4));const d=document.documentElement;sp.style.transform="scaleX("+(scrollY/Math.max(1,d.scrollHeight-innerHeight)).toFixed(4)+")"};addEventListener("scroll",kf,{passive:true});addEventListener("resize",kf);kf()}
 {const [A,B]=POSES.w_raise;addFig($("ic1"),(ctx,w,h,t)=>{const u=repU(EX.w_raise,t);drawFig(ctx,w,h,mix(A,B,u),{icon:true,focus:EX.w_raise.focus,u,frameFrom:[A,B]})})}
@@ -1620,85 +1686,6 @@ function openBreak(){
   o.querySelector("#bGo").focus();
 }
 
-/* ================= photo check: plumb line from the ankle, angle to the ear ================= */
-const PHL=()=>Array.isArray(S.ph)?S.ph:(S.ph=[]);
-let idb=null;
-const openDB=()=>new Promise(res=>{try{const r=indexedDB.open("corecan",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
-const tx=(mode,fn)=>new Promise(res=>{if(!idb)return res(null);try{const t=idb.transaction("photos",mode),st=t.objectStore("photos");const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}});
-let PH=[];               // entries with images on this device
-const imgs=new Map();    // id -> HTMLImageElement
-const loadImg=b=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(b)});
-const verdict=a=>a==null?"":a<3?"Голова почти над линией — так и держать":a<6?"Голова немного впереди линии":"Голова заметно впереди — главное, что мы исправляем";
-const fmtD=d=>{const[y,m,dd]=d.split("-");return`${+dd} ${["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][+m-1]}`};
-async function phLoad(){idb=await openDB();PH=(await tx("readonly",st=>st.getAll()))||[];PH.sort((a,b)=>a.t-b.t);
-  for(const p of PH)if(!imgs.has(p.id)){const i=await loadImg(p.blob);if(i)imgs.set(p.id,i)}phDraw()}
-let cut=.5;
-function phDraw(){
-  const vals=PHL().slice().sort((a,b)=>a.t-b.t);
-  const last=vals[vals.length-1];
-  $("phAng").textContent=last?last.a.toFixed(1).replace(".",",")+"°":"—";$("phVerdict").textContent=verdict(last&&last.a);
-  if(vals.length>1){const d=vals[vals.length-1].a-vals[0].a;$("phVerdict").textContent+=` · ${d<=0?"на "+Math.abs(d).toFixed(1).replace(".",",")+"° лучше, чем в начале":"на "+d.toFixed(1).replace(".",",")+"° хуже, чем в начале"}`}
-  // sparkline
-  const sp=$("phSp"),W=sp.clientWidth||300,H=90;
-  if(vals.length>1){const mx=Math.max(8,...vals.map(v=>v.a)),X=i=>14+i*(W-28)/(vals.length-1),Y=a=>10+(1-a/mx)*(H-30);
-    sp.innerHTML=`<line x1="14" x2="${W-14}" y1="${Y(3)}" y2="${Y(3)}" stroke="rgba(205,245,100,.5)" stroke-dasharray="4 5"/><text x="${W-14}" y="${Y(3)-6}" text-anchor="end" fill="#b9aea8" font-size="12">цель &lt; 3°</text><polyline fill="none" stroke="#F037A5" stroke-width="3" stroke-linejoin="round" points="${vals.map((v,i)=>X(i)+","+Y(v.a)).join(" ")}"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v.a)}" r="4" fill="#CDF564"/>`).join("")}`}
-  else sp.innerHTML="";
-  $("phList").innerHTML=vals.slice().reverse().map(v=>`<li><span>${fmtD(v.d)}</span><span><b>${v.a.toFixed(1).replace(".",",")}°</b></span><button type="button" data-del="${v.id}" aria-label="Удалить запись от ${fmtD(v.d)}">удалить</button></li>`).join("");
-  // before / after
-  const box=$("phCmp"),have=PH.filter(p=>imgs.has(p.id));
-  box.querySelectorAll("canvas,.lbl,.hd").forEach(e=>e.remove());$("phEmpty").hidden=have.length>0;
-  if(!have.length)return;
-  const A=have[0],Bp=have[have.length-1],two=have.length>1;
-  const cv=document.createElement("canvas");box.appendChild(cv);
-  const r=box.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
-  const c=cv.getContext("2d"),Wc=cv.width,Hc=cv.height;
-  // scale so that ankle→ear spans 70% of the height and the ankle sits at the same spot in both photos
-  const place=p=>{const im=imgs.get(p.id),ex=p.ear[0]*im.width,ey=p.ear[1]*im.height,ax=p.ank[0]*im.width,ay=p.ank[1]*im.height,k=Hc*.7/Math.max(20,ay-ey);return{im,k,ox:Wc*.5-ax*k,oy:Hc*.86-ay*k,ex,ey,ax,ay}};
-  const draw=(p,clipL,clipR)=>{const q=place(p);c.save();c.beginPath();c.rect(clipL,0,clipR-clipL,Hc);c.clip();c.drawImage(q.im,q.ox,q.oy,q.im.width*q.k,q.im.height*q.k);
-    const X=x=>q.ox+x*q.k,Y=y=>q.oy+y*q.k;c.setLineDash([8*dpr,8*dpr]);c.strokeStyle="rgba(98,240,255,.95)";c.lineWidth=2*dpr;c.beginPath();c.moveTo(X(q.ax),Y(q.ay));c.lineTo(X(q.ax),Y(q.ey)-30*dpr);c.stroke();c.setLineDash([]);
-    c.strokeStyle="#F037A5";c.lineWidth=3*dpr;c.beginPath();c.moveTo(X(q.ax),Y(q.ay));c.lineTo(X(q.ex),Y(q.ey));c.stroke();
-    [[q.ex,q.ey],[q.ax,q.ay]].forEach(([x,y])=>{c.fillStyle="#ffe4c8";c.beginPath();c.arc(X(x),Y(y),6*dpr,0,7);c.fill()});c.restore()};
-  const paint=()=>{c.fillStyle="#18228e";c.fillRect(0,0,Wc,Hc);if(two){draw(A,0,Wc*cut);draw(Bp,Wc*cut,Wc)}else draw(A,0,Wc)};
-  paint();
-  const lab=(t,cl)=>{const e=document.createElement("span");e.className="lbl "+cl;e.textContent=t;box.appendChild(e)};
-  if(!two){lab(fmtD(A.d)+" · было","l");return}
-  lab(fmtD(A.d)+" · было","l");lab(fmtD(Bp.d)+" · стало","r");
-  const hd=document.createElement("div");hd.className="hd";hd.innerHTML="<i>⇆</i>";hd.style.left=cut*100+"%";hd.tabIndex=0;hd.setAttribute("role","slider");hd.setAttribute("aria-label","Сравнить было и стало");box.appendChild(hd);
-  const mv=x=>{cut=Math.min(.95,Math.max(.05,(x-r.left)/r.width));hd.style.left=cut*100+"%";paint()};
-  hd.onpointerdown=e=>{hd.setPointerCapture(e.pointerId);const m=ev=>mv(ev.clientX),u=()=>{hd.removeEventListener("pointermove",m);hd.removeEventListener("pointerup",u)};hd.addEventListener("pointermove",m);hd.addEventListener("pointerup",u)};
-  hd.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){cut=Math.min(.95,Math.max(.05,cut+(e.key==="ArrowLeft"?-.05:.05)));hd.style.left=cut*100+"%";paint();e.preventDefault()}};
-}
-$("phList").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
-  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="точно?";setTimeout(()=>{b.dataset.sure="";b.textContent="удалить"},2500);return}
-  S.ph=PHL().filter(v=>v.id!==id);save();await tx("readwrite",st=>st.delete(id));PH=PH.filter(p=>p.id!==id);imgs.delete(id);phDraw()});
-$("phFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  const im=await loadImg(f);if(!im)return;const mx=1100,k=Math.min(1,mx/Math.max(im.width,im.height));
-  const cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.84));const small=await loadImg(blob);if(blob&&small)edit(blob,small)});
-function edit(blob,im){
-  const sh=document.createElement("div");sh.className="sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
-  sh.innerHTML=`<div class="card2"><h3 style="margin:0">Отметь две точки</h3><p class="ph-step" id="edS">1. Нажми на ухо (на козелок, хрящик у входа в ухо)</p><div class="ph-ed"><canvas id="edC"></canvas></div><p class="ph-note" id="edR"></p><div class="row" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" id="edOk" type="button" disabled><span>Сохранить</span><span id="edA">—</span></button><button class="btn link" id="edRe" type="button">Заново</button><button class="btn link" id="edX" type="button">Отмена</button></div></div>`;
-  document.body.appendChild(sh);
-  const cv=sh.querySelector("#edC"),c=cv.getContext("2d");cv.width=im.width;cv.height=im.height;
-  let pts=[];
-  const ang=()=>{const[e,a]=pts;return Math.abs(Math.atan2((e[0]-a[0])*im.width,(a[1]-e[1])*im.height))*180/Math.PI};
-  const draw=()=>{c.drawImage(im,0,0);const L=Math.max(2,im.width/260);
-    if(pts.length===2){const[e,a]=pts;c.setLineDash([L*4,L*4]);c.strokeStyle="#CDF564";c.lineWidth=L;c.beginPath();c.moveTo(a[0]*im.width,a[1]*im.height);c.lineTo(a[0]*im.width,e[1]*im.height-L*20);c.stroke();c.setLineDash([]);
-      c.strokeStyle="#F037A5";c.lineWidth=L*1.5;c.beginPath();c.moveTo(a[0]*im.width,a[1]*im.height);c.lineTo(e[0]*im.width,e[1]*im.height);c.stroke()}
-    pts.forEach(p=>{c.fillStyle="#ffe4c8";c.strokeStyle="#0b1050";c.lineWidth=L;c.beginPath();c.arc(p[0]*im.width,p[1]*im.height,L*4,0,7);c.fill();c.stroke()});
-    sh.querySelector("#edS").textContent=pts.length===0?"1. Нажми на ухо (на козелок, хрящик у входа в ухо)":pts.length===1?"2. Нажми на косточку на щиколотке":"Готово. Пунктир — линия отвеса, красная — от щиколотки до уха.";
-    const ok=pts.length===2&&pts[1][1]>pts[0][1];sh.querySelector("#edOk").disabled=!ok;sh.querySelector("#edA").textContent=ok?ang().toFixed(1).replace(".",",")+"°":"—";
-    sh.querySelector("#edR").textContent=pts.length===2&&!ok?"Щиколотка должна быть ниже уха — нажми «Заново».":""};
-  draw();
-  cv.addEventListener("click",e=>{if(pts.length>=2)return;const r=cv.getBoundingClientRect();pts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);draw()});
-  const close=()=>sh.remove();
-  sh.querySelector("#edRe").onclick=()=>{pts=[];draw()};sh.querySelector("#edX").onclick=close;
-  sh.onkeydown=e=>{if(e.key==="Escape")close()};
-  sh.querySelector("#edOk").onclick=async()=>{const id="p"+Date.now().toString(36),a=+ang().toFixed(1),d=today(),t=Date.now();
-    PHL().push({id,d,t,a});save();const rec={id,d,t,a,blob,ear:pts[0],ank:pts[1]};await tx("readwrite",st=>st.put(rec));PH.push(rec);imgs.set(id,im);close();phDraw()};
-}
-addEventListener("resize",()=>{clearTimeout(window.__phr);window.__phr=setTimeout(phDraw,200)});
-phLoad();
 }
 </script>
 
